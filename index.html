@@ -1,78 +1,189 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Cutroom Lite • Subtitle splitter</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cutroom Lite • Star Guild</title>
 <style>
-*{box-sizing:border-box}body{background:#101318;color:#f5f6fa;font:16px/1.5 system-ui;margin:5vh auto;padding:0 5%;max-width:1150px}b{color:#aff67a;letter-spacing:2px}h1{font-size:clamp(32px,5vw,58px);margin:20px 0 0;letter-spacing:-.05em}p,small{color:#bcc4ce}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}section{background:#1c2129;border:1px solid #333943;border-radius:20px;padding:20px}textarea{width:100%;height:275px;background:#101318;border:1px solid #38404a;border-radius:12px;color:white;font:14px/1.6 monospace;padding:14px;resize:vertical;margin:15px 0}button,select,.file{font:600 15px system-ui;padding:11px 14px;border-radius:10px;background:#333c49;color:white;border:none;cursor:pointer;display:inline-block}button:hover,.file:hover{filter:brightness(1.17)}#save{background:#aff67a;color:#11200c}div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}#status{color:#aff67a}button:disabled{opacity:.4}
+*{box-sizing:border-box}
+body{--bg:#0b1019;--card:#151d2b;--ink:#f2f6ff;--muted:#aebcd2;--edge:#303d52;--accent:#86f4d7;color-scheme:dark;margin:auto;max-width:1180px;padding:0 4% 40px;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui}
+body.light{--bg:#f2f6fc;--card:white;--ink:#132238;--muted:#53647b;--edge:#c8d3e3;--accent:#72e3ca;color-scheme:light}
+header,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+header{padding:20px 0;border-bottom:1px solid var(--edge)}
+.brand{font-size:19px;letter-spacing:-.6px}.star{background:#86f4d7;color:#09263a;padding:4px 9px;border-radius:10px;margin-right:9px}
+small,p,footer,label{color:var(--muted)}a{color:inherit}h1{font-size:clamp(30px,4vw,46px);line-height:1.12;letter-spacing:-.05em;margin:30px 0 10px}h2{font-size:18px;letter-spacing:-.4px;margin:0}p{margin:0 0 22px}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+section{border:1px solid var(--edge);border-radius:20px;padding:18px;background:var(--card);min-width:0}
+button,select,textarea{font:600 14px system-ui;color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:10px;max-width:100%}
+button,select{cursor:pointer}button:hover{border-color:#3cbea7}.primary{background:var(--accent);border-color:transparent;color:#0c2926;padding-inline:17px}button:disabled{opacity:.45;cursor:default}
+textarea{display:block;width:100%;margin:14px 0;padding:14px;resize:vertical;font:14px/1.6 monospace;height:270px}
+#out{height:225px}#split{width:100%;margin-top:14px}
+#screen{position:relative;isolation:isolate;overflow:hidden;height:155px;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 88% 120%,#40888c,transparent 58%),linear-gradient(140deg,#383989,#141531 72%);border-radius:13px;margin:14px 0 8px;color:white;padding:12px;font-size:clamp(19px,3vw,28px);font-weight:850;line-height:1.15;letter-spacing:-.03em;text-shadow:0 2px 6px #081331;overflow-wrap:any}
+#screen:before{content:"";position:absolute;width:120%;height:130%;transform:rotate(-17deg);background:repeating-radial-gradient(ellipse at 50% 130%,transparent 0 12px,#b7efe521 13px,transparent 14px);z-index:-1}
+#seek{flex:1;min-width:80px;accent-color:#45c4ab}output{font:13px monospace}
+#status{margin:12px 0;font-size:14px}footer{margin-top:20px;font-size:13px}label{font-size:14px}#note{display:block;margin-top:15px}
+@media(max-width:760px){main{grid-template-columns:1fr}section{padding:14px}#src{height:185px}textarea,select{font-size:16px}.version{display:none}}
 </style>
-<b>◩ CUTROOM LITE</b>
-<h1>Short captions, ready to edit.</h1>
-<p>Split long subtitles into quick phrases. Everything stays on this device.</p>
-<main><section><div><strong>Original SRT</strong><button id=openFile>Open file</button><input hidden type=file id=file accept=".srt,text/plain"></div>
-<textarea aria-label="Original subtitles" id=src dir=auto spellcheck=false>1
+<header><div><strong class="brand"><span class="star">✦</span>Cutroom Lite</strong> <small class="version"> / Star Guild · v0.2.0</small></div><div class="row"><button id="share">Copy app link</button><button id="theme">☀ Light mode</button></div></header>
+<h1>Make every caption fit.</h1><p>Split, preview and export subtitles. Your files stay on this device.</p>
+<main>
+<section><div class="row"><h2>01 &nbsp; Source</h2><button id="open">Open file</button><input hidden type="file" id="file" accept=".srt,.vtt,.txt"></div>
+<textarea id="src" aria-label="Original subtitles" dir="auto" spellcheck="false">1
 00:00:00,000 --> 00:00:03,600
 Aaj hum is qile par kabza karenge!
 
 2
 00:00:04,000 --> 00:00:07,200
 Lekin andar koi pehle se tha...</textarea>
-<div><label>Max words <select id=limit><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label><button id=split>Split captions →</button></div></section>
-<section><div><strong>Editable result</strong><button id=save>Save SRT ↓</button></div>
-<textarea id=out aria-label="Edited subtitles" dir=auto spellcheck=false></textarea>
-<small id=status role=status></small></section></main>
-<p>Each original start and end stays fixed. Phrase timings are estimated by word count. Check sync before publishing. Splitting again replaces your edits.</p>
+<div class="row"><label>Input <select id="format"><option>Auto</option><option>SRT</option><option>VTT</option><option>TXT</option></select></label>
+<label>Max words <select id="limit"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label></div>
+<button class="primary" id="split">Split captions →</button>
+<small id="note">SRT and VTT keep each source cue’s boundaries. Phrase timing is estimated by word count. TXT starts at zero at 150 words per minute. Check against your audio.</small>
+</section>
+<section><div class="row"><h2>02 &nbsp; Preview</h2><small>Text only</small></div>
+<div id="screen" dir="auto"></div>
+<div class="row"><button id="play">▶ Play</button><input type="range" aria-label="Preview position" id="seek" min="0" max="1" step="1" value="0"><output id="time"></output></div>
+<div id="status" role="status"></div>
+<div class="row"><h2>03 &nbsp; Edit</h2><small>Timed SRT</small></div>
+<textarea id="out" aria-label="Edited subtitles" dir="auto" spellcheck="false"></textarea>
+<div class="row"><label>Export <select id="type"><option>SRT</option><option>VTT</option><option>TXT</option></select></label><button id="save" class="primary">Download ↓</button></div>
+</section></main>
+<footer><span>✦ Star Guild · Cutroom Lite 0.2.0</span><a href="https://github.com/ejazhassan553-lab/Cutroom-Lite/issues/new" target="_blank" rel="noopener">Report an issue ↗</a></footer>
 <script>
-const el=id=>document.getElementById(id),src=el('src'),out=el('out'),msg=el('status'),save=el('save')
-function ms(t){
- const [h,m,s,f]=t.split(/[:,.]/).map(Number)
- return ((h*60+m)*60+s)*1000+f
-}
 function stamp(t){
  return [Math.floor(t/3600000),Math.floor(t/60000)%60,Math.floor(t/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')+','+String(t%1000).padStart(3,'0')
 }
-function parse(text){
- return text.trim().replace(/\r\n?/g,'\n').split(/\n[ \t]*\n+/).map((block,i)=>{
- const match=block.trim().match(/^(?:\d+\s*\n)?(\d{2,}:[0-5]\d:[0-5]\d[,.]\d{3})[ \t]*-->[ \t]*(\d{2,}:[0-5]\d:[0-5]\d[,.]\d{3})[ \t]*\n([\s\S]+)$/)
- if(!match||ms(match[2])<=ms(match[1])||match[3].includes('-->')||/<[^>]+>/.test(match[3]))throw Error('Check cue '+(i+1)+'. Use plain SRT with valid times and blank lines between cues.')
- return [ms(match[1]),ms(match[2]),match[3]]
+function ms(t){
+ if(!/^(?:\d{2,}:)?[0-5]\d:[0-5]\d[,.]\d{3}$/.test(t)) return NaN
+ return t.replace(',','.').split(':').reduce((v,x)=>v*60+Number(x),0)*1000
+}
+function parse(raw,fmt='Auto'){
+ let text=raw.trim().replace(/\r\n?/g,'\n')
+ if(!text) throw Error('Add some subtitles first.')
+ if(fmt==='Auto')fmt=/^WEBVTT\b/.test(text)?'VTT':/-->|^\d+\n|^\d\d:\d\d/m.test(text)?'SRT':'TXT'
+ if(fmt==='TXT'){
+  let t=0
+  return text.split(/\n+/).filter(s=>s.trim()).map(s=>{
+   const a=t
+   t+=s.trim().split(/\s+/).length*400
+   return [a,t,s.trim()]
+  })
+ }
+ let blocks=text.split(/\n[ \t]*\n+/)
+ if(fmt==='VTT'&&/^WEBVTT\b/.test(text)){
+  if(blocks[0].includes('-->'))throw Error('Leave a blank line after WEBVTT.')
+  blocks.shift()
+  blocks=blocks.filter(b=>!/^NOTE(?:\s|$)/.test(b))
+ }
+ if(!blocks.length)throw Error('No captions found.')
+ return blocks.map((block,i)=>{
+  const lines=block.trim().split('\n')
+  if(!lines[0].includes('-->')&&(fmt==='VTT'||/^\d+$/.test(lines[0])))lines.shift()
+  const match=(lines.shift()||'').trim().match(/^(\S+)\s*-->\s*(\S+)$/)
+  const a=match&&Math.round(ms(match[1])),b=match&&Math.round(ms(match[2]))
+  const s=lines.join('\n').trim()
+  if(!match||!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||b<=a||!s||s.includes('-->'))throw Error('Check cue '+(i+1)+'. Use plain timestamps and blank lines between cues.')
+  return [a,b,s]
  })
+}
+function split(rows,max){
+ return rows.flatMap(([a,b,s])=>{
+  if(/<[^>]+>|-->/.test(s))throw Error('Remove markup or timing arrows from caption text.')
+  const words=s.trim().split(/\s+/),n=words.length,count=Math.ceil(n/max)
+  const time=k=>a+Math.round((b-a)*k/n)
+  return Array.from({length:count},(_,j)=>{
+   const start=Math.ceil(n*j/count),end=Math.ceil(n*(j+1)/count)
+   if(time(start)>=time(end))throw Error('Cue too short to split.')
+   return [time(start),time(end),words.slice(start,end).join(' ')]
+  })
+ })
+}
+function encode(rows,fmt='SRT'){
+ if(fmt==='TXT')return rows.map(r=>r[2]).join('\n')
+ const v=fmt==='VTT',time=t=>v?stamp(t).replace(',','.'):stamp(t)
+ return (v?'WEBVTT\n\n':'')+rows.map(([a,b,s],i)=>
+  (v?'':(i+1)+'\n')+time(a)+' --> '+time(b)+'\n'+(v?s.replaceAll('&','&amp;').replaceAll('<','&lt;'):s)
+ ).join('\n\n')
+}
+function convert(text,fmt,max){
+ const rows=parse(text,fmt)
+ if(fmt==='VTT'||(fmt==='Auto'&&/^WEBVTT\b/.test(text.trim())))for(const row of rows){
+  row[2]=row[2].replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&')
+ }
+ return encode(split(rows,max))
+}
+</script>
+<script>
+const $=id=>document.getElementById(id)
+const src=$('src'),out=$('out'),seek=$('seek'),play=$('play'),msg=$('status')
+let rows=[],frame=0,dirty=false
+$('share').onclick=async()=>{
+ const url='https://ejazhassan553-lab.github.io/Cutroom-Lite/'
+ try{
+  await navigator.clipboard.writeText(url)
+  $('share').textContent='Link copied ✓'
+  setTimeout(()=>$('share').textContent='Copy app link',2000)
+ }catch{prompt('Copy the public app link',url)}
+}
+function stop(){cancelAnimationFrame(frame);frame=0;play.textContent='▶ Play'}
+function show(){
+ const t=Number(seek.value)
+ $('screen').textContent=rows.filter(([a,b])=>a<=t&&t<b).map(r=>r[2]).join(' · ')
+ $('time').textContent=stamp(t).slice(0,-4)
+}
+function disable(note){
+ stop()
+ $('save').disabled=play.disabled=seek.disabled=true
+ $('screen').textContent='—'
+ msg.textContent=note
+}
+function refresh(){
+ stop()
+ try{
+  rows=parse(out.value,'SRT')
+  if(rows.some(r=>/<[^>]+>/.test(r[2])))throw Error('Use plain caption text.')
+  seek.max=rows.reduce((m,r)=>Math.max(m,r[1]),0)
+  $('save').disabled=play.disabled=seek.disabled=false
+  msg.textContent=rows.length+' captions • '+stamp(+seek.max).slice(0,-4)+' total'
+  show()
+ }catch(e){disable(e.message)}
 }
 function run(){
  try{
- const result=[],max=Number(el('limit').value)
- for(const [a,b,line] of parse(src.value)){
- const words=line.split(/\s+/),n=words.length,count=Math.ceil(n/max)
- if(b-a<count)throw Error('Cue too short to split.')
- let start=0
- const time=k=>stamp(a+Math.round((b-a)*k/n))
- for(let j=1;j<=count;j++){
- const end=Math.ceil(n*j/count)
- result.push([result.length+1,time(start)+' --> '+time(end),words.slice(start,end).join(' ')].join('\n'))
- start=end
- }
- }
- out.value=result.join('\n\n')
- msg.textContent=result.length+' captions • Edit above, then save.'
- save.disabled=false
- }catch(e){msg.textContent=e.message;save.disabled=true}
+  const next=convert(src.value,$('format').value,+$('limit').value)
+  if(dirty&&!confirm('Replace the edits in your result?'))return
+  out.value=next;dirty=false;seek.value=0;refresh()
+  seek.value=rows[0][0];show()
+ }catch(e){disable(e.message)}
 }
-function stale(){save.disabled=true;msg.textContent='Press Split captions to update the result.'}
-src.oninput=el('limit').onchange=stale
-el('split').onclick=run
-el('openFile').onclick=()=>el('file').click()
-el('file').onchange=async e=>{
+$('theme').onclick=()=>{$('theme').textContent=document.body.classList.toggle('light')?'☾ Dark mode':'☀ Light mode'}
+$('open').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
  const f=e.target.files[0]
  if(!f)return
- try{src.value=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());run()}
- catch{stale();msg.textContent='Could not read file. Choose a UTF-8 SRT.'}
  e.target.value=''
-}
-save.onclick=()=>{
  try{
- const rows=parse(out.value)
- const data=rows.map(([a,b,t],i)=>[i+1,stamp(a)+' --> '+stamp(b),t].join('\n')).join('\n\n')
- const link=document.createElement('a')
- link.href=URL.createObjectURL(new Blob([(data+'\n').replace(/\n/g,'\r\n')],{type:'text/plain;charset=utf-8'}))
- link.download='cutroom.srt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
- msg.textContent='Download requested • '+rows.length+' captions'
- }catch(e){msg.textContent=e.message}
+  const text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer())
+  const format=f.name.split('.').pop().toUpperCase()
+  src.value=text;$('format').value=['SRT','VTT','TXT'].includes(format)?format:'Auto'
+  run()
+ }catch{disable('Choose a UTF-8 subtitle file.')}
+}
+$('split').onclick=run
+src.oninput=$('format').onchange=$('limit').onchange=()=>disable('Press Split captions to update the result.')
+out.oninput=()=>{dirty=true;refresh()}
+seek.oninput=()=>{stop();show()}
+play.onclick=()=>{
+ if(frame)return stop()
+ const start=performance.now()-(+seek.value>=+seek.max?0:+seek.value)
+ function tick(now){
+  seek.value=Math.round(now-start);show()
+  if(+seek.value>=+seek.max)stop()
+  else frame=requestAnimationFrame(tick)
+ }
+ play.textContent='Ⅱ Pause';frame=requestAnimationFrame(tick)
+}
+$('save').onclick=()=>{
+ const fmt=$('type').value,link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([(encode(rows,fmt)+'\n').replace(/\n/g,'\r\n')],{type:'text/plain;charset=utf-8'}))
+ link.download='cutroom.'+fmt.toLowerCase()
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
 run()
 </script></html>

@@ -1,15 +1,44 @@
-# Cutroom Lite · 0.1.0
+# ✦ Cutroom Lite
 
-Turn long SRT subtitles into editable groups of 2–6 words or fewer. Works offline in a modern browser. No uploads, accounts or dependencies.
+**Turn long subtitles into short, editable captions on your device.** Built by Star Guild for creators working on short videos.
 
-## Try it
+[Open the web app](https://ejazhassan553-lab.github.io/Cutroom-Lite/) · [Share feedback](https://github.com/ejazhassan553-lab/Cutroom-Lite/issues/new)
 
-Download and extract the ZIP. Open index.html and try the Roman Urdu example. Open a UTF-8 plain SRT file or paste subtitles into the left box. Choose a word limit and press **Split captions**. Edit the result and choose **Save SRT**.
+## Try it in a minute
 
-Seven words with a limit of three become groups of three, two and two. The tool estimates boundaries by word count within each original cue. It preserves gaps and existing overlaps. Review timing against your audio. It does not transcribe audio or support HTML formatting. Save your edits before opening another file or splitting again.
+1. Open the demo and press Play. Change Max words from 3 to 2 and press Split captions.
+2. Open a UTF-8 subtitle or text file, or paste text and select the input format.
+3. Scrub through the text preview. Edit words or timestamps in the timed SRT box.
+4. Choose a format and download. Check the timing against your audio before publishing.
 
-## Contribute
+For offline use, extract the source ZIP and open index.html in a browser. No account, server, dependencies or analytics. Copy app link shares only the public URL. Save your work before closing or refreshing.
 
-Report issues with a short fictional subtitle sample, browser name and expected result. Keep private recordings out of reports. For the optional browser test install Python and Playwright, run python -m playwright install chromium and then python test.py from this directory.
+## What's new in 0.2.0
 
-Licensed under Apache 2.0. See LICENSE.
+- Play and scrub a timed text preview, with live updates when you edit.
+- Import and export plain SRT, WebVTT and TXT. Choose light or dark mode.
+- Automatically balance short groups. Seven words with a three-word limit become groups of three, two and two.
+- Protect edited results with a confirmation before splitting again.
+
+| Format | Timing |
+| --- | --- |
+| SRT and VTT | Keeps original cue boundaries and gaps. Internal splits use word count. |
+| TXT | Each nonempty line starts a new cue. Timing starts at zero and assumes 150 words per minute. TXT export drops timestamps. |
+
+Use plain text without styling tags, VTT positioning settings or style blocks. Words are separated by whitespace. Check source overlaps manually. This app does not transcribe audio or preview video.
+
+## Help test
+
+Try a short clip in your usual editor. Did the exported captions import correctly? Tell us the editor, device, format and first thing that slowed you down. GitHub issues are public. Use fictional sample text and leave out personal files.
+
+## Development
+
+The app lives in index.html. Open it directly after editing. Run the format checks with `node check.cjs` on Node 18+. For the optional browser tests, install Python, then run
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python test.py
+```
+
+Pull requests with a small example and a regression test are welcome. Apache License 2.0.
