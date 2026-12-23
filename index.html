@@ -1,0 +1,78 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Cutroom Lite • Subtitle splitter</title>
+<style>
+*{box-sizing:border-box}body{background:#101318;color:#f5f6fa;font:16px/1.5 system-ui;margin:5vh auto;padding:0 5%;max-width:1150px}b{color:#aff67a;letter-spacing:2px}h1{font-size:clamp(32px,5vw,58px);margin:20px 0 0;letter-spacing:-.05em}p,small{color:#bcc4ce}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}section{background:#1c2129;border:1px solid #333943;border-radius:20px;padding:20px}textarea{width:100%;height:275px;background:#101318;border:1px solid #38404a;border-radius:12px;color:white;font:14px/1.6 monospace;padding:14px;resize:vertical;margin:15px 0}button,select,.file{font:600 15px system-ui;padding:11px 14px;border-radius:10px;background:#333c49;color:white;border:none;cursor:pointer;display:inline-block}button:hover,.file:hover{filter:brightness(1.17)}#save{background:#aff67a;color:#11200c}div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}#status{color:#aff67a}button:disabled{opacity:.4}
+</style>
+<b>◩ CUTROOM LITE</b>
+<h1>Short captions, ready to edit.</h1>
+<p>Split long subtitles into quick phrases. Everything stays on this device.</p>
+<main><section><div><strong>Original SRT</strong><button id=openFile>Open file</button><input hidden type=file id=file accept=".srt,text/plain"></div>
+<textarea aria-label="Original subtitles" id=src dir=auto spellcheck=false>1
+00:00:00,000 --> 00:00:03,600
+Aaj hum is qile par kabza karenge!
+
+2
+00:00:04,000 --> 00:00:07,200
+Lekin andar koi pehle se tha...</textarea>
+<div><label>Max words <select id=limit><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label><button id=split>Split captions →</button></div></section>
+<section><div><strong>Editable result</strong><button id=save>Save SRT ↓</button></div>
+<textarea id=out aria-label="Edited subtitles" dir=auto spellcheck=false></textarea>
+<small id=status role=status></small></section></main>
+<p>Each original start and end stays fixed. Phrase timings are estimated by word count. Check sync before publishing. Splitting again replaces your edits.</p>
+<script>
+const el=id=>document.getElementById(id),src=el('src'),out=el('out'),msg=el('status'),save=el('save')
+function ms(t){
+ const [h,m,s,f]=t.split(/[:,.]/).map(Number)
+ return ((h*60+m)*60+s)*1000+f
+}
+function stamp(t){
+ return [Math.floor(t/3600000),Math.floor(t/60000)%60,Math.floor(t/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')+','+String(t%1000).padStart(3,'0')
+}
+function parse(text){
+ return text.trim().replace(/\r\n?/g,'\n').split(/\n[ \t]*\n+/).map((block,i)=>{
+ const match=block.trim().match(/^(?:\d+\s*\n)?(\d{2,}:[0-5]\d:[0-5]\d[,.]\d{3})[ \t]*-->[ \t]*(\d{2,}:[0-5]\d:[0-5]\d[,.]\d{3})[ \t]*\n([\s\S]+)$/)
+ if(!match||ms(match[2])<=ms(match[1])||match[3].includes('-->')||/<[^>]+>/.test(match[3]))throw Error('Check cue '+(i+1)+'. Use plain SRT with valid times and blank lines between cues.')
+ return [ms(match[1]),ms(match[2]),match[3]]
+ })
+}
+function run(){
+ try{
+ const result=[],max=Number(el('limit').value)
+ for(const [a,b,line] of parse(src.value)){
+ const words=line.split(/\s+/),n=words.length,count=Math.ceil(n/max)
+ if(b-a<count)throw Error('Cue too short to split.')
+ let start=0
+ const time=k=>stamp(a+Math.round((b-a)*k/n))
+ for(let j=1;j<=count;j++){
+ const end=Math.ceil(n*j/count)
+ result.push([result.length+1,time(start)+' --> '+time(end),words.slice(start,end).join(' ')].join('\n'))
+ start=end
+ }
+ }
+ out.value=result.join('\n\n')
+ msg.textContent=result.length+' captions • Edit above, then save.'
+ save.disabled=false
+ }catch(e){msg.textContent=e.message;save.disabled=true}
+}
+function stale(){save.disabled=true;msg.textContent='Press Split captions to update the result.'}
+src.oninput=el('limit').onchange=stale
+el('split').onclick=run
+el('openFile').onclick=()=>el('file').click()
+el('file').onchange=async e=>{
+ const f=e.target.files[0]
+ if(!f)return
+ try{src.value=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());run()}
+ catch{stale();msg.textContent='Could not read file. Choose a UTF-8 SRT.'}
+ e.target.value=''
+}
+save.onclick=()=>{
+ try{
+ const rows=parse(out.value)
+ const data=rows.map(([a,b,t],i)=>[i+1,stamp(a)+' --> '+stamp(b),t].join('\n')).join('\n\n')
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([(data+'\n').replace(/\n/g,'\r\n')],{type:'text/plain;charset=utf-8'}))
+ link.download='cutroom.srt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+ msg.textContent='Download requested • '+rows.length+' captions'
+ }catch(e){msg.textContent=e.message}
+}
+run()
+</script></html>
